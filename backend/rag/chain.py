@@ -117,8 +117,8 @@ Here is a detailed comparison of the engagement metrics for both analyzed videos
 
 #### Key Insights:
 1. **Engagement Leader**: **{higher_er_platform} ({higher_er_creator})** has the higher engagement rate of **{max(er_a, er_b)}%**, which is approximately **{er_ratio}x** that of the other platform.
-2. **Short-form Advantage**: Video B (Instagram Reel) leverages short-form dynamics: high looping probability, lower friction to like (double-tap), and a structured POV hook.
-3. **Long-form Viewership**: Video A (YouTube) commands higher total views ({views_a:,}), showing that while engagement rate is lower (standard for long-form), it commands longer sustained attention.
+2. **Short-form Advantage**: Video B (Instagram Reel) leverages short-form dynamics: high looping probability, lower friction to like (double-tap), and a structured hook.
+3. **Long-form Viewership**: Video A (YouTube) commands {views_a:,} views, showing that while engagement rate is lower (standard for long-form), it commands longer sustained attention.
 """
     # 2. Recommendations / Improvements
     elif any(k in msg_lower for k in ["improve", "suggest", "recommend", "advice", "strateg", "change", "tip"]):
@@ -127,18 +127,23 @@ Here is a detailed comparison of the engagement metrics for both analyzed videos
 Based on the transcript and engagement analysis of both videos, here are actionable improvements:
 
 #### For Video A ({creator_a} - YouTube):
-1. **Hook Refinement:** Optimize the first 5 seconds. The transcript indicates a standard introduction. Using a high-impact, visual hook or direct value proposition (like Video B's "POV" style) could reduce viewer drop-off.
+1. **Hook Refinement:** Optimize the first 5 seconds. The transcript indicates a standard introduction. Using a high-impact, visual hook or direct value proposition (like Video B's style) could reduce viewer drop-off.
 2. **Comment-based Call to Action:** Currently, Video A asks a question in the description. Instead, adopt Video B's technique: instruct viewers to drop specific questions in the comments to drive algorithmically favorable comment velocity.
-3. **Short-form Repurposing:** Repurpose the 10 tools mentioned into 10 separate Instagram Reels or YouTube Shorts to drive traffic to the main video.
+3. **Short-form Repurposing:** Repurpose key sections of "{title_a}" into separate Instagram Reels or YouTube Shorts to drive traffic to the main video.
 
 #### For Video B ({creator_b} - Instagram):
-1. **Expand Content Depth:** Since Reels are limited in time, create a corresponding YouTube video for the deeper strategy. Viewers interested in "Canva AI" or "ElevenLabs" will appreciate step-by-step guides.
-2. **Interactive Captions:** The current caption is highly structured. To improve, offer a free PDF resource or templates in exchange for a comment (e.g., "Comment TOOLS to get my AI template").
+1. **Expand Content Depth:** Since Reels are limited in time, create a corresponding YouTube video for the deeper strategy. Viewers interested in "{title_b}" will appreciate step-by-step guides.
+2. **Interactive Captions:** The current caption is highly structured. To improve, offer a free PDF resource or templates in exchange for a comment (e.g., "Comment INFO to get my template").
 3. **Audio Selection:** Leverage trending audio tracks to boost the organic feed reach.
 """
     # 3. Transcript topics / content
     elif any(k in msg_lower for k in ["transcript", "say", "talk", "mention", "content", "topic", "summar", "what"]):
-        response = f"""### Transcript & Content Summary
+        # Check if they are the default demo videos
+        is_demo_a = _video_a_data.get("video_id") == "8bVC13hnba4"
+        is_demo_b = _video_b_data.get("video_id") == "DZCxyrnphhAm"
+        
+        if is_demo_a and is_demo_b:
+            response = f"""### Transcript & Content Summary
 
 Here is what both videos discuss in their transcripts:
 
@@ -158,9 +163,33 @@ Here is what both videos discuss in their transcripts:
   5. Canva AI for thumbnails
   It highlights achieving a 300% engagement lift and saving 20+ hours per week.
 """
+        else:
+            desc_a = _video_a_data.get("caption", "") or _video_a_data.get("transcript", "")
+            desc_b = _video_b_data.get("caption", "") or _video_b_data.get("transcript", "")
+            
+            # Clean and truncate
+            summary_a_snippet = desc_a[:300].strip() + ("..." if len(desc_a) > 300 else "")
+            summary_b_snippet = desc_b[:300].strip() + ("..." if len(desc_b) > 300 else "")
+            
+            response = f"""### Transcript & Content Summary
+
+Here is what both videos discuss in their transcripts/captions:
+
+- **Video A ({creator_a} - YouTube)**:
+  - **Title**: {title_a}
+  - **Summary**: {summary_a_snippet}
+
+- **Video B ({creator_b} - Instagram)**:
+  - **Title**: {title_b}
+  - **Summary**: {summary_b_snippet}
+"""
     # 4. Default comparative summary
     else:
-        response = f"""### CompiSMART Comparative Analysis
+        is_demo_a = _video_a_data.get("video_id") == "8bVC13hnba4"
+        is_demo_b = _video_b_data.get("video_id") == "DZCxyrnphhAm"
+        
+        if is_demo_a and is_demo_b:
+            response = f"""### CompiSMART Comparative Analysis
 
 Here is a data-driven comparison of the two analyzed videos:
 
@@ -172,6 +201,24 @@ Both videos focus on the **AI tools revolution and creator productivity**, but t
 #### 2. Core Engagement Comparison
 - **Video B ({creator_b} - Instagram Reel)** has a much higher engagement rate (**{er_b}%** vs **{er_a}%**), indicating strong resonance with short-form content.
 - **Video A ({creator_a} - YouTube)** leads in total views and duration, showing higher viewer retention time.
+
+*Notice: Showing offline simulated analysis because a valid GEMINI_API_KEY is not configured in the `.env` file.*
+"""
+        else:
+            response = f"""### CompiSMART Comparative Analysis
+
+Here is a data-driven comparison of the two analyzed videos:
+
+#### 1. Content Alignment
+- **Video A ({creator_a} - YouTube)**: "{title_a}"
+- **Video B ({creator_b} - Instagram Reel)**: "{title_b}"
+
+Both videos target different audiences and styles. Video A is a YouTube video with a duration of {_video_a_data.get("duration", "N/A")}, while Video B is an Instagram Reel with a duration of {_video_b_data.get("duration", "N/A")}.
+
+#### 2. Core Engagement Comparison
+- **Video B ({creator_b} - Instagram Reel)** has an engagement rate of **{er_b}%** based on {views_b:,} views, {likes_b:,} likes, and {comments_b:,} comments.
+- **Video A ({creator_a} - YouTube)** has an engagement rate of **{er_a}%** based on {views_a:,} views, {likes_a:,} likes, and {comments_a:,} comments.
+- **Comparison**: {'Video B has a higher engagement rate' if er_b > er_a else 'Video A has a higher engagement rate'} (a difference of {abs(er_b - er_a):.2f}%).
 
 *Notice: Showing offline simulated analysis because a valid GEMINI_API_KEY is not configured in the `.env` file.*
 """
